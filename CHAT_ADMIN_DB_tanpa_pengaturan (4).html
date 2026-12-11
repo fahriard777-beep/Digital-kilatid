@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c9152b"><title>Chat Admin DB</title>
+<style>
+:root{--g:#c9152b;--bg:#fff5f6;--panel:#ffffff;--line:#f0c9cf;--txt:#292126;--muted:#75666a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px Arial,sans-serif}
+header{background:linear-gradient(120deg,#a90f24,#ed334b);color:#fff;padding:20px 16px;border-radius:0 0 22px 22px}
+header h1{font-size:22px;margin:0 0 6px}header p{margin:0;color:#ffe8eb;font-size:13px}
+main{max-width:760px;margin:auto;padding:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}
+h2{font-size:17px;margin:0 0 12px}.muted,.hint{color:var(--muted);font-size:12px;line-height:1.5}
+.balance{background:linear-gradient(120deg,#b90f29,#ef4056);border:0;color:#fff}
+.amount{font-size:32px;font-weight:bold;margin:9px 0 14px}
+label{display:block;font-weight:bold;font-size:13px;margin:12px 0 6px}
+input,textarea,select{width:100%;border:1px solid #e6b9c0;background:#fff;color:#292126;border-radius:9px;padding:12px;font:inherit}
+textarea{min-height:100px;resize:vertical}
+button{border:0;background:#cf1832;color:#fff;font-weight:bold;padding:12px 14px;border-radius:9px;cursor:pointer}
+button.alt{background:#fff0f2;color:#a90f24;border:1px solid #e7b5bd}button.danger{background:#8e3434;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+nav button{background:#ffe8eb;color:#a90f24;border:1px solid #f0c9cf;padding:11px 4px;font-size:12px}
+section[hidden]{display:none!important}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.item{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+.item:last-child{border:0}.tag{font-size:11px;color:#ffe1e6}
+.notice{background:#fff5df;border:1px solid #efd79b;color:#70531a;padding:11px;border-radius:10px;font-size:12px;line-height:1.5}
+#app{display:none}#auth{max-width:440px;margin:35px auto;padding:14px}
+#toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#fff0f2;color:#8d1024;padding:12px 18px;border-radius:10px;display:none;z-index:5;box-shadow:0 4px 20px #0008}
+small{color:var(--muted)}
+.help-card{border:1px solid #efc5cc;background:#fffafa}
+.help-link{display:block;text-align:center;text-decoration:none;background:#c9152b;color:#fff;font-weight:bold;padding:13px;border-radius:9px;margin-top:12px}
+</style></head>
+<body>
+<header><h1>🔴 CHAT ADMIN DB</h1><p>Panduan perangkat dan penarikan saldo</p></header>
+<div id="auth">
+ <div class="card">
+  <h2 id="authTitle">Masuk akun</h2>
+  <label>Username</label><input id="username" autocomplete="username" placeholder="Buat username">
+  <label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter">
+  <div class="actions"><button onclick="login()">Masuk</button><button class="alt" onclick="register()">Daftar</button></div>
+  <p class="hint">Akun tersimpan di browser perangkat ini. Gunakan kata sandi yang aman.</p>
+ </div>
+</div>
+<div id="app">
+<main>
+ <div class="card balance">
+  <div class="row"><b>💰 SALDO TERSEDIA</b><span class="tag">AKUN</span></div>
+  <div class="amount" id="balance">Rp0</div><div class="hint" style="color:#fff;font-size:14px;font-weight:bold;margin:-5px 0 10px">💬 Dibayar Rp5.000 per chat yang memenuhi ketentuan dan disetujui admin.</div><div class="hint">Kelola saldo dan ajukan penarikan melalui WhatsApp admin.</div>
+  <div class="actions"><button onclick="showTab('withdraw')">Tarik saldo</button><button class="alt" onclick="showTab('history')">Riwayat</button></div>
+ </div>
+ <nav>
+   <button onclick="showTab('home')">🏠 Beranda</button>
+   <button onclick="showTab('device')">📱 Panduan perangkat</button>
+   <button onclick="showTab('withdraw')">💸 Penarikan</button>
+   <button onclick="showTab('history')">📜 Riwayat</button>
+   <button onclick="showTab('help')">🆘 Pusat bantuan</button>
+  </nav>
+ <section id="home" class="card">
+  <h2>Dashboard</h2><div class="row"><span>Username</span><b id="welcome"></b></div>
+  <div class="row"><span>Permintaan penarikan</span><b id="withdrawCount">0</b></div>
+ </section>
+ <section id="device" class="card" hidden>
+   <h2>📱 Cara menautkan perangkat WhatsApp</h2>
+   <ol>
+    <li>Buka aplikasi WhatsApp resmi di HP utama.</li>
+    <li>Android: ketuk menu titik tiga. iPhone: buka Pengaturan.</li>
+    <li>Pilih <b>Perangkat tertaut</b>, lalu ketuk <b>Tautkan perangkat</b>.</li>
+    <li>Buka <b>web.whatsapp.com</b> di perangkat kedua atau komputer sampai QR tampil.</li>
+    <li>Pindai QR tersebut memakai HP utama dan tunggu sampai perangkat tersambung.</li>
+   </ol>
+   <p class="notice">Fitur tautkan WhatsApp dan kontak telah dihapus dari website ini. Panduan ini hanya untuk WhatsApp resmi. Jangan pernah membagikan QR, kode OTP, atau PIN kepada admin/orang lain. Website ini tidak membaca pesan dan tidak menautkan perangkat secara otomatis.</p>
+   <div class="actions"><button onclick="window.open('https://wa.me/6289502729586','_blank','noopener')">Chat Admin DB</button></div>
+  </section>
+ <section id="withdraw" class="card" hidden>
+  <h2>💸 Ajukan penarikan</h2>
+  <p class="hint">Penarikan diajukan melalui WhatsApp admin DB. Pastikan saldo sudah disetujui admin sebelum mengajukan penarikan.</p>
+  <label>Nominal (Rp)</label><input id="withdrawAmount" type="number" min="1" placeholder="Contoh 50000">
+  <label>Metode tujuan</label><select id="method"><option>DANA</option><option>GoPay</option><option>OVO</option><option>Transfer bank</option></select>
+  <label>Nomor rekening / akun tujuan</label><input id="destination" placeholder="Masukkan nomor tujuan">
+  <button style="width:100%" onclick="requestWithdraw()">Ajukan penarikan via WhatsApp</button>
+ </section>
+ <section id="history" class="card" hidden><h2>📜 Riwayat aktivitas</h2><div id="historyList"></div></section>
+ <section id="help" class="card help-card" hidden>
+  <h2>🆘 Pusat Bantuan</h2>
+  <p class="hint">Butuh bantuan terkait akun atau penarikan saldo? Hubungi tim bantuan melalui WhatsApp.</p>
+  <a class="help-link" href="https://wa.me/6289502729586" target="_blank" rel="noopener">Hubungi Pusat Bantuan via WhatsApp</a>
+  <p class="hint">Nomor pusat bantuan: 6289502729586</p>
+ </section>
+</main>
+</div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const key='wablastpro_v2';
+const ADMIN_WA='6289502729586';
+let db=JSON.parse(localStorage.getItem(key)||'{}');
+function persist(){localStorage.setItem(key,JSON.stringify(db))}
+function msg(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function money(n){return 'Rp'+Number(n||0).toLocaleString('id-ID')}
+function valid(n){return /^62[0-9]{8,13}$/.test(n)}
+function init(){if(db.user){$('auth').style.display='none';$('app').style.display='block';render()}}
+function register(){
+ let u=$('username').value.trim(),p=$('password').value;
+ if(u.length<3||p.length<6)return msg('Username minimal 3 karakter dan sandi minimal 6 karakter.');
+ if(db.user)return msg('Akun lokal sudah terdaftar. Gunakan akun tersebut.');
+ db={user:u,pass:p,balance:0,history:[],requests:[],admin:ADMIN_WA,appName:'CHAT ADMIN DB'};
+ persist();init();log('Akun dibuat');msg('Pendaftaran berhasil.');
+}
+function login(){
+ let u=$('username').value.trim(),p=$('password').value;
+ if(!db.user)return msg('Belum ada akun. Tekan Daftar.');
+ if(u!==db.user||p!==db.pass)return msg('Username atau kata sandi salah.');
+ init();msg('Berhasil masuk.');
+}
+function logout(){$('app').style.display='none';$('auth').style.display='block'}
+function showTab(id){document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==id);if(id==='history')renderHistory()}
+function log(t){db.history=db.history||[];db.history.unshift(new Date().toLocaleString('id-ID')+' — '+t);db.history=db.history.slice(0,100);persist();renderHistory()}
+function render(){
+ $('welcome').textContent=db.user;$('balance').textContent=money(db.balance);
+ $('withdrawCount').textContent=(db.requests||[]).length;
+ renderHistory();
+}
+function requestWithdraw(){
+ let a=Number($('withdrawAmount').value),dest=$('destination').value.trim(),method=$('method').value;
+ if(!Number.isSafeInteger(a)||a<1)return msg('Masukkan nominal yang benar.');
+ if(!dest)return msg('Masukkan nomor tujuan.');
+ let req={amount:a,dest,method,status:'Menunggu verifikasi admin',date:new Date().toLocaleString('id-ID')};
+ db.requests=db.requests||[];db.requests.unshift(req);persist();log('Permintaan penarikan '+money(a)+' dibuat (belum diverifikasi)');
+ let admin=ADMIN_WA;
+ let text='Halo Admin DB, saya mengajukan penarikan saldo. Nominal: '+money(a)+'. Metode: '+method+'. Tujuan: '+dest+'. Username: '+db.user+'. Mohon verifikasi.';
+ window.open('https://wa.me/'+admin+'?text='+encodeURIComponent(text),'_blank','noopener');
+ $('withdrawAmount').value='';msg('WhatsApp admin dibuka untuk mengirim pengajuan.');
+}
+function renderHistory(){
+ let items=[...(db.history||[])];
+ (db.requests||[]).forEach(r=>items.unshift('Penarikan '+money(r.amount)+' — '+r.status+' — '+r.date));
+ $('historyList').innerHTML=items.map(x=>'<div class="item">'+escapeHtml(x)+'</div>').join('')||'<p class="hint">Belum ada aktivitas.</p>';
+}
+function chatAdmin(){
+ let a=ADMIN_WA;
+ window.open('https://wa.me/'+a+'?text='+encodeURIComponent('Halo Admin, saya membutuhkan bantuan.'),'_blank','noopener');
+}
+init();
+</script></body></html>
